@@ -1,0 +1,9 @@
+Milestone Project 3: Registration States
+
+Design decision: I rewrote the existing Registration class as one registration attempt with five typed states: Requested, Enrolled, Waitlisted, Dropped, and Withdrawn. The allowed moves are Requested -> Enrolled/Waitlisted/Dropped, Waitlisted -> Enrolled/Dropped, and Enrolled -> Dropped/Withdrawn. A bad move throws IllegalStateException; Dropped and Withdrawn cannot be reopened. A new attempt starts in Requested.
+
+The assignment leaves two choices open. I let students cancel Requested and Waitlisted places at any time without a W; only Enrolled needs the drop deadline (drop by the deadline, withdraw after it). I count only Enrolled toward current credits, not Requested or Waitlisted, since neither has a guaranteed seat. This keeps the Milestone 1 credit check and the Milestone 2 schedule check tied to actual enrollments.
+
+I rejected keeping a single status string plus nullable fields for all five states. That approach might have won if I only needed a simple database row or were required to match an existing storage format. Its advantage is fewer Java types. But it allows a drop to have a reason and makes callers check null for data that only belongs to some states.
+
+The typed states cost extra small records and pattern matching when reading waitlist or withdrawal details. In exchange, only Waitlisted has an initial queue position (the queue tracks the current order), and only Withdrawn has a required reason and date. These are stored in Registration, not TranscriptEntry. Withdrawing also adds a Grade.W transcript entry using the course code and term; dropping adds nothing. The old unused Registration fields and setters are gone, including the duplicate enrolled CRN and forbidden drop reason. RegistrationService now uses this class for real lifecycle changes, while preserving the earlier eligibility, schedule, and roster methods. Main was not changed because the existing register method still works.

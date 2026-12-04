@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 
 public class WaitlistManager {
-
     private Map<String, List<String>> byOffering = new HashMap<String, List<String>>();
 
     public void add(String crn, String studentId) {
@@ -15,7 +14,17 @@ public class WaitlistManager {
             queue = new ArrayList<String>();
             byOffering.put(crn, queue);
         }
-        queue.add(studentId);
+        if (!queue.contains(studentId)) queue.add(studentId);
+    }
+
+    public String peekNext(String crn) {
+        List<String> queue = byOffering.get(crn);
+        return queue == null || queue.isEmpty() ? null : queue.get(0);
+    }
+
+    public boolean remove(String crn, String studentId) {
+        List<String> queue = byOffering.get(crn);
+        return queue != null && queue.remove(studentId);
     }
 
     public String promoteNext(String crn) {
